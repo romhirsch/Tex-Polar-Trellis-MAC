@@ -1,0 +1,944 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{cite}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{url}
+
+\newtheorem{theorem}{Theorem}
+
+\begin{document}
+
+\title{Polar Trellis Coding for Multiple-Access Channels}
+
+\author{
+\IEEEauthorblockN{First Author\IEEEauthorrefmark{1},
+Second Author\IEEEauthorrefmark{2}}
+\IEEEauthorblockA{\IEEEauthorrefmark{1}Department or Laboratory,
+Institution Name, City, Country\\
+Email: first.author@example.com}
+\IEEEauthorblockA{\IEEEauthorrefmark{2}Department or Laboratory,
+Institution Name, City, Country\\
+Email: second.author@example.com}
+}
+
+\maketitle
+
+\begin{abstract}
+This template provides an IEEE conference-paper starting point for a project on
+polar trellis methods for multiple-access channels. Replace this paragraph with
+a concise summary of the problem, proposed construction, decoding method, and
+main quantitative results.
+\end{abstract}
+
+\begin{IEEEkeywords}
+polar codes, trellis coding, multiple-access channels, iterative decoding,
+channel coding
+\end{IEEEkeywords}
+
+\section{Introduction}
+Multiple-access channels (MACs) model communication scenarios in which two or
+more transmitters share a common receiver. Polar codes provide a structured
+approach to capacity-achieving channel coding, while trellis representations can
+expose useful state structure for decoding and analysis. This paper studies how
+polar and trellis constructions can be combined for MAC settings.
+
+The rest of the paper is organized as follows. Section~\ref{sec:system-model}
+defines the channel model and notation. Section~\ref{sec:recursive} gives the
+recursive channel transformations. Section~\ref{sec:tensor-fsc} describes the
+tensor form of the SC trellis decoder. Section~\ref{sec:proofs} gives the
+proofs, and Section~\ref{sec:conclusion} concludes the paper.
+
+\section{System Model}
+\label{sec:system-model}
+Consider a two-user discrete memoryless MAC with channel inputs
+$X \in \mathcal{X}$ and $Y \in \mathcal{Y}$, channel output
+$Z \in \mathcal{Z}$, and transition probability
+\begin{equation}
+  W(z \mid x,y).
+\end{equation}
+The first user maps the information sequence $U_1^N$ to the codeword $X_1^N$,
+and the second user maps $V_1^N$ to $Y_1^N$ by
+\begin{align}
+  X_1^N &= U_1^N G_N, \\
+  Y_1^N &= V_1^N G_N.
+\end{align}
+After transmission through the MAC, the receiver observes $Z_1^N$ and
+estimates both users' messages.
+
+\section{Recursive Channel Transformations and Successive Cancellation Decoder}
+\label{sec:recursive}
+The fundamental requirement to implement polar coding
+schemes is to compute
+$P_{Z_1^N,U_1^i,V_1^j}(z_1^N,u_1^i,v_1^j)$ for
+$1 \leq i,j \leq N$.
+$P_{Z_1^N,U_1^i,V_1^j}(z_1^N,u_1^i,v_1^j)$ can be expressed by using auxiliary variables $S_0$ and $S_N$ as follows:
+\begin{flalign}
+& P_{Z_1^N,U_1^i,V_1^j}(z_1^N,u_1^i,v_1^j) && \nonumber\\
+&= \sum_{s_0}
+   P_{Z_1^N,U_1^i,V_1^j,S_0}(z_1^N,u_1^i,v_1^j,s_0) && \nonumber\\
+&= \sum_{s_0}
+   P_{Z_1^N,U_1^i,V_1^j\mid S_0}(z_1^N,u_1^i,v_1^j\mid s_0)
+   \cdot P_{S_0}(s_0) && \nonumber\\
+&= \sum_{s_0,s_N}
+   P_{Z_1^N,U_1^i,V_1^j,S_N\mid S_0}
+   (z_1^N,u_1^i,v_1^j,s_N\mid s_0) P_{S_0}(s_0).
+   && \label{eq:auxiliary-state-expansion}
+\end{flalign}
+Define
+\begin{flalign}
+& W_N^{(i,j)}(z_1^N,u_1^i,v_1^j,s_N\mid s_0) && \nonumber\\
+&\triangleq
+  P_{Z_1^N,U_1^i,V_1^j,S_N\mid S_0}
+  (z_1^N,u_1^i,v_1^j,s_N\mid s_0) && \nonumber\\
+&= \sum_{u_{i+1}^N,v_{j+1}^N}
+  P_{Z_1^N,U_1^N,V_1^N,S_N\mid S_0}
+  (z_1^N,u_1^N,v_1^N,s_N\mid s_0).
+  && \label{eq:synthetic-channel-definition}
+\end{flalign}
+Equation~\eqref{eq:synthetic-channel-definition} shows that it can be computed
+in a recursive manner, which is also similar to memoryless channels.
+
+\setcounter{theorem}{1}
+\begin{theorem}[Successive Cancellation Trellis Decoding]
+For any $n \geq 0$, $N=2^n$, and $1 \leq i,j \leq N$,
+\begingroup\small
+\begin{flalign}
+& W_{2N}^{(2i-1,2j-1)}
+  (z_1^{2N},u_1^{2i-1},v_1^{2j-1},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{s_N'} \sum_{u_{2i}} \sum_{v_{2j}}
+   \Bigl(
+   W_N^{(i,j)}
+   (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+   v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+   W_N^{(i,j)}
+   (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+   \Bigr).
+   && \label{eq:theorem-2-odd-odd}
+\end{flalign}
+and
+\begin{flalign}
+& W_{2N}^{(2i,2j-1)}
+  (z_1^{2N},u_1^{2i},v_1^{2j-1},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{s_N'} \sum_{v_{2j}}
+   \Bigl(
+   W_N^{(i,j)}
+   (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+   v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+   W_N^{(i,j)}
+   (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+   \Bigr).
+   && \label{eq:theorem-2-even-odd}
+\end{flalign}
+and
+\begin{flalign}
+& W_{2N}^{(2i-1,2j)}
+  (z_1^{2N},u_1^{2i-1},v_1^{2j},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{s_N'} \sum_{u_{2i}}
+   \Bigl(
+   W_N^{(i,j)}
+   (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+   v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+   W_N^{(i,j)}
+   (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+   \Bigr).
+   && \label{eq:theorem-2-odd-even}
+\end{flalign}
+and
+\begin{flalign}
+& W_{2N}^{(2i,2j)}
+  (z_1^{2N},u_1^{2i},v_1^{2j},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{s_N'}
+   \Bigl(
+   W_N^{(i,j)}
+   (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+   v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+   W_N^{(i,j)}
+   (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+   \Bigr).
+   && \label{eq:theorem-2-even-even}
+\end{flalign}
+\endgroup
+\end{theorem}
+
+\section{Tensor Representation for Finite-State Channel Coding}
+\label{sec:tensor-fsc}
+For the successive cancellation trellis decoder, we represent the observed
+finite-state MAC by local tensors. Let $S_t \in \mathcal{S}$ denote the channel
+state after time $t$. For each received symbol $z_t$, define the branch tensor
+as the local joint factor
+\begin{align}
+  T_t(x_t,y_t,s_{t-1},s_t)
+  &\triangleq W(z_t,x_t,y_t,s_t\mid s_{t-1}) \nonumber\\
+  &=
+  \underbrace{W(z_t,s_t\mid s_{t-1},x_t,y_t)}_{\text{FSC channel}}
+  \nonumber\\
+  &\quad{}\cdot
+  \underbrace{P_{X,Y\mid S}(x_t,y_t\mid s_{t-1})}_{\text{input prior}} .
+  \label{eq:branch-tensor}
+\end{align}
+Thus $T_t$ is indexed by
+$(x_t,y_t,s_{t-1},s_t)\in
+\mathcal{X}\times\mathcal{Y}\times\mathcal{S}\times\mathcal{S}$ and contains
+$|\mathcal{X}|\,|\mathcal{Y}|\,|\mathcal{S}|^2$ entries. Equivalently, for a
+fixed input pair $(x_t,y_t)$, $T_t(x_t,y_t,\cdot,\cdot)$ is a
+$|\mathcal{S}|\times|\mathcal{S}|$ state-transition matrix weighted by the
+observation $z_t$ and by the prior probability of the input pair. If the two
+channel inputs are independent of the state, then
+$P_{X,Y\mid S}(x_t,y_t\mid s_{t-1})=P_X(x_t)P_Y(y_t)$; for unknown polar
+symbols this prior is typically uniform over the candidate input alphabet.
+
+This follows the tensor-propagation view used for SC decoding of
+monotone-chain polar codes~\cite{ren2025sc}, with one extra channel-coding
+feature: every finite-state message carries both an initial and a final state.
+
+
+
+\subsection{Length-Two Illustration}
+For $N=2$, the SC trellis has one polar node and two finite-state channel
+branches. Given the observations $z_1^2=(z_1,z_2)$, first form, for each
+time $t$, the observation tensor and the input-prior tensor
+\begin{align}
+  E_t^{y}(z_t,x_t,y_t,s_{t-1},s_t)
+  &\triangleq W(z_t,s_t\mid s_{t-1},x_t,y_t), \nonumber\\
+  E_t^{x}(x_t,y_t,s_{t-1})
+  &\triangleq P_{X,Y\mid S}(x_t,y_t\mid s_{t-1}).
+  \label{eq:n2-evidence-tensors}
+\end{align}
+Their product gives the local branch tensor
+\begin{equation}
+  T_t(x_t,y_t,s_{t-1},s_t)
+  = E_t^{y}(z_t,x_t,y_t,s_{t-1},s_t)
+    E_t^{x}(x_t,y_t,s_{t-1}).
+  \label{eq:n2-local-tensor-product}
+\end{equation}
+For the two branches this means
+\begin{align}
+  T_1(x_1,y_1,s_0,s_1)
+  &= E_1^y(z_1,x_1,y_1,s_0,s_1)E_1^x(x_1,y_1,s_0),
+  \nonumber\\
+  T_2(x_2,y_2,s_1,s_2)
+  &= E_2^y(z_2,x_2,y_2,s_1,s_2)E_2^x(x_2,y_2,s_1).
+  \label{eq:n2-branch-tensors}
+\end{align}
+For the two users, the length-two polar transform gives
+\begin{equation}
+  x_1=u_1\oplus u_2,\quad x_2=u_2,\quad
+  y_1=v_1\oplus v_2,\quad y_2=v_2 .
+  \label{eq:n2-polar-transform}
+\end{equation}
+Thus, for fixed boundary states $s_0$ and $s_2$, the length-two tensor is
+\begingroup\small
+\begin{align}
+  T^{(2)}(u_1,v_1,u_2,v_2,s_1)
+  &\triangleq
+  T_1(u_1\oplus u_2,v_1\oplus v_2,s_0,s_1)
+  \nonumber\\
+  &{}\cdot T_2(u_2,v_2,s_1,s_2).
+  \label{eq:n2-two-branch-tensor}
+\end{align}
+\endgroup
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[>=stealth,scale=0.82,every node/.style={font=\scriptsize}]
+  \node (u1) at (0,1.25) {$u_1$};
+  \node (u2) at (0,0.55) {$u_2$};
+  \node (v1) at (0,-0.55) {$v_1$};
+  \node (v2) at (0,-1.25) {$v_2$};
+  \node[draw,rounded corners,align=center,minimum width=1.25cm] (p)
+    at (1.65,0) {polar\\map};
+  \node[draw,minimum width=1.0cm,minimum height=0.65cm] (t1) at (3.55,0.65)
+    {$T_1$};
+  \node[draw,minimum width=1.0cm,minimum height=0.65cm] (t2) at (3.55,-0.65)
+    {$T_2$};
+  \node (s0) at (2.35,1.65) {$s_0$};
+  \node (s1) at (4.85,0) {$s_1$};
+  \node (s2) at (5.95,-0.65) {$s_2$};
+  \draw[->] (u1) -- (p);
+  \draw[->] (u2) -- (p);
+  \draw[->] (v1) -- (p);
+  \draw[->] (v2) -- (p);
+  \draw[->] (p) -- node[above] {$x_1,y_1$} (t1);
+  \draw[->] (p) -- node[below] {$x_2,y_2$} (t2);
+  \draw[->] (s0) -- (t1);
+  \draw[->] (t1) -- node[above] {$s_1$} (s1);
+  \draw[->] (s1) -- (t2);
+  \draw[->] (t2) -- (s2);
+\end{tikzpicture}
+\caption{Length-two SC trellis tensor. The polar map sets
+$x_1=u_1\oplus u_2$, $x_2=u_2$, $y_1=v_1\oplus v_2$, and $y_2=v_2$; the FSC
+part contracts over the hidden state $s_1$.}
+\label{fig:n2-trellis-tensor}
+\end{figure}
+
+Now decode according to the monotone chain
+$b=0101$, which corresponds to the order
+$(u_1,v_1,u_2,v_2)$. At each step, keep the previous decisions fixed, compute
+the appropriate synthetic channel, and then marginalize it to the next symbol.
+For $N=2$, every synthetic channel is obtained from
+\eqref{eq:n2-two-branch-tensor} by
+\begingroup\small
+\begin{align}
+& W_2^{(i,j)}(z_1^2,u_1^i,v_1^j,s_2\mid s_0) \nonumber\\
+&\quad{}=
+  \sum_{u_{i+1}^2}\sum_{v_{j+1}^2}\sum_{s_1}
+  T^{(2)}(u_1,v_1,u_2,v_2,s_1),
+  \label{eq:n2-synthetic-from-tensor}
+\end{align}
+\endgroup
+where the already-decoded symbols in $u_1^i$ and $v_1^j$ are held fixed.
+
+\textit{Step 1: decode $u_1$.} First compute the joint synthetic table for
+$(u_1,v_1)$,
+\begingroup\small
+\begin{align}
+  J_{1,1}(a,b)
+  &\triangleq W_2^{(1,1)}(z_1^2,a,b,s_2\mid s_0) \nonumber\\
+  &= \sum_{u_2,v_2,s_1}
+     T^{(2)}(a,b,u_2,v_2,s_1).
+  \label{eq:n2-joint-u1-v1}
+\end{align}
+\endgroup
+Then marginalize over $v_1$ to obtain the likelihood for $u_1$,
+\begin{equation}
+  L_{u_1}(a)=\sum_b J_{1,1}(a,b).
+  \label{eq:n2-decode-u1}
+\end{equation}
+The decoder selects $\hat u_1=\arg\max_a L_{u_1}(a)$, unless $u_1$ is frozen.
+
+\textit{Step 2: decode $v_1$.} With $\hat u_1$ fixed, reuse the same joint
+table and take
+\begin{equation}
+  L_{v_1}(b\mid \hat u_1)=J_{1,1}(\hat u_1,b).
+  \label{eq:n2-decode-v1}
+\end{equation}
+The decoder selects $\hat v_1=\arg\max_b L_{v_1}(b\mid \hat u_1)$, unless
+$v_1$ is frozen.
+
+\textit{Step 3: decode $u_2$.} Now compute the synthetic channel with
+$u_1=\hat u_1$ and $v_1=\hat v_1$ fixed,
+\begingroup\small
+\begin{align}
+  J_{2,1}(a)
+  &\triangleq
+  W_2^{(2,1)}(z_1^2,\hat u_1,a,\hat v_1,s_2\mid s_0)
+  \nonumber\\
+  &= \sum_{v_2,s_1}
+     T^{(2)}(\hat u_1,\hat v_1,a,v_2,s_1).
+  \label{eq:n2-joint-u2}
+\end{align}
+\endgroup
+Here no further marginalization is needed, so
+\begin{equation}
+  L_{u_2}(a\mid \hat u_1,\hat v_1)=J_{2,1}(a).
+  \label{eq:n2-decode-u2}
+\end{equation}
+
+\textit{Step 4: decode $v_2$.} Finally, with
+$(\hat u_1,\hat v_1,\hat u_2)$ fixed, compute
+\begingroup\small
+\begin{align}
+  L_{v_2}(b\mid \hat u_1,\hat v_1,\hat u_2)
+  &\triangleq
+  W_2^{(2,2)}(z_1^2,\hat u_1,\hat u_2,\hat v_1,b,s_2\mid s_0)
+  \nonumber\\
+  &= \sum_{s_1}
+     T^{(2)}(\hat u_1,\hat v_1,\hat u_2,b,s_1).
+  \label{eq:n2-decode-v2}
+\end{align}
+\endgroup
+The first two steps use \textsf{calcLeft} and then marginalize or condition the
+joint table $J_{1,1}$. The third step corresponds to
+\textsf{calcParentRight}, and the last step corresponds to \textsf{calcRight}.
+If the decoder does not condition on the terminal state $s_2$, then the final
+likelihood is obtained by an additional summation over $s_2$. In implementation,
+the expressions above may be normalized after each step; this gives the same
+SC decisions while keeping the tensors numerically stable.
+
+\subsection{Length-Four Illustration}
+For $N=4$, the same construction is applied recursively. From the observations
+$z_1^4$, first form the four local branch tensors
+\begin{align}
+  T_t(x_t,y_t,s_{t-1},s_t)
+  &=E_t^y(z_t,x_t,y_t,s_{t-1},s_t) \nonumber\\
+  &\quad{}\cdot E_t^x(x_t,y_t,s_{t-1}),
+  \qquad 1\leq t\leq 4 .
+  \label{eq:n4-local-tensors}
+\end{align}
+The top polar split sends the odd-even sums to the left child and the even
+symbols to the right child:
+\begin{align}
+  \tilde u_1^2
+  &\triangleq (u_1\oplus u_2,\;u_3\oplus u_4),&
+  \bar u_1^2
+  &\triangleq (u_2,\;u_4), \nonumber\\
+  \tilde v_1^2
+  &\triangleq (v_1\oplus v_2,\;v_3\oplus v_4),&
+  \bar v_1^2
+  &\triangleq (v_2,\;v_4).
+  \label{eq:n4-top-split}
+\end{align}
+Each child is a length-two trellis tensor. With boundary states shown
+explicitly,
+\begingroup\small
+\begin{align}
+  T_L^{(2)}(\tilde u_1,\tilde v_1,\tilde u_2,\tilde v_2,s_1,s_2\mid s_0)
+  &\triangleq
+  T_1(\tilde u_1\oplus\tilde u_2,
+      \tilde v_1\oplus\tilde v_2,s_0,s_1)
+  \nonumber\\
+  &{}\cdot T_2(\tilde u_2,\tilde v_2,s_1,s_2),
+  \label{eq:n4-left-child}\\
+  T_R^{(2)}(\bar u_1,\bar v_1,\bar u_2,\bar v_2,s_3,s_4\mid s_2)
+  &\triangleq
+  T_3(\bar u_1\oplus\bar u_2,
+      \bar v_1\oplus\bar v_2,s_2,s_3)
+  \nonumber\\
+  &{}\cdot T_4(\bar u_2,\bar v_2,s_3,s_4).
+  \label{eq:n4-right-child}
+\end{align}
+\endgroup
+Therefore, for fixed boundary states $s_0$ and $s_4$, the length-four tensor is
+\begingroup\small
+\begin{align}
+  T^{(4)}(u_1^4,v_1^4,s_1,s_2,s_3)
+  &\triangleq
+  T_L^{(2)}(\tilde u_1,\tilde v_1,\tilde u_2,\tilde v_2,s_1,s_2\mid s_0)
+  \nonumber\\
+  &{}\cdot
+  T_R^{(2)}(\bar u_1,\bar v_1,\bar u_2,\bar v_2,s_3,s_4\mid s_2).
+  \label{eq:n4-tensor}
+\end{align}
+\endgroup
+This is the tensor form of the recursive operation in Theorem~2: the two
+length-two child tensors are multiplied and then the middle state $s_2$ is
+summed whenever it is not conditioned on.
+
+Every synthetic channel of length four is obtained by marginalizing
+\eqref{eq:n4-tensor}:
+\begingroup\small
+\begin{align}
+& W_4^{(i,j)}(z_1^4,u_1^i,v_1^j,s_4\mid s_0) \nonumber\\
+&\quad{}=
+  \sum_{u_{i+1}^4}\sum_{v_{j+1}^4}
+  \sum_{s_1,s_2,s_3}
+  T^{(4)}(u_1^4,v_1^4,s_1,s_2,s_3).
+  \label{eq:n4-synthetic-from-tensor}
+\end{align}
+\endgroup
+For the alternating chain $b=01010101$, the decoding order is
+$(u_1,v_1,u_2,v_2,u_3,v_3,u_4,v_4)$. At pair index $k$, after
+$\hat u_1^{k-1}$ and $\hat v_1^{k-1}$ have been decided, define
+\begin{equation}
+  \mathbf{u}_k(a)\triangleq(\hat u_1^{k-1},a,u_{k+1}^4),
+  \qquad
+  \mathbf{v}_k(b)\triangleq(\hat v_1^{k-1},b,v_{k+1}^4).
+  \label{eq:n4-partial-vectors}
+\end{equation}
+Then form the joint table
+\begingroup\small
+\begin{align}
+  J_k(a,b)
+  &\triangleq
+  W_4^{(k,k)}
+  (z_1^4,\hat u_1^{k-1},a,\hat v_1^{k-1},b,s_4\mid s_0)
+  \nonumber\\
+  &=
+  \sum_{u_{k+1}^4}\sum_{v_{k+1}^4}
+  \sum_{s_1,s_2,s_3}
+  T^{(4)}(\mathbf{u}_k(a),\mathbf{v}_k(b),s_1,s_2,s_3).
+  \label{eq:n4-joint-table}
+\end{align}
+\endgroup
+Then the two SC decisions at this pair are
+\begin{align}
+  L_{u_k}(a\mid \hat u_1^{k-1},\hat v_1^{k-1})
+  &= \sum_b J_k(a,b), \label{eq:n4-decode-uk}\\
+  L_{v_k}(b\mid \hat u_1^k,\hat v_1^{k-1})
+  &= J_k(\hat u_k,b).
+  \label{eq:n4-decode-vk}
+\end{align}
+Thus $N=4$ is not a new operation; it is the same tensor contraction as
+$N=2$, applied twice at the leaves and once at the parent node.
+
+\subsection{Recursive Tensor Decoder}
+The previous examples can be written as one recursion. Let
+\begin{equation}
+  \mathcal{T}_{a:b}^{(m)}
+  (u_1^m,v_1^m,s_a,\ldots,s_b)
+  \label{eq:recursive-tensor-object}
+\end{equation}
+denote the tensor for a block of length $m=b-a$ whose channel states run from
+$s_a$ to $s_b$. The base case is one channel use:
+\begin{equation}
+  \mathcal{T}_{t-1:t}^{(1)}(u_1,v_1,s_{t-1},s_t)
+  =T_t(u_1,v_1,s_{t-1},s_t).
+  \label{eq:recursive-base}
+\end{equation}
+For a block of length $2m$, split the user vectors into odd and even parts and
+define
+\begin{align}
+  \tilde u_1^m&\triangleq u_{1,o}^{2m}\oplus u_{1,e}^{2m},&
+  \bar u_1^m&\triangleq u_{1,e}^{2m}, \nonumber\\
+  \tilde v_1^m&\triangleq v_{1,o}^{2m}\oplus v_{1,e}^{2m},&
+  \bar v_1^m&\triangleq v_{1,e}^{2m}.
+  \label{eq:recursive-polar-split}
+\end{align}
+If the block starts at state $s_a$, ends at $s_b$, and has midpoint state
+$s_c$, then the recursive tensor is
+\begingroup\small
+\begin{align}
+&\mathcal{T}_{a:b}^{(2m)}(u_1^{2m},v_1^{2m},s_a,\ldots,s_b) \nonumber\\
+&\quad{}=
+\mathcal{T}_{a:c}^{(m)}(\tilde u_1^m,\tilde v_1^m,s_a,\ldots,s_c)
+\mathcal{T}_{c:b}^{(m)}(\bar u_1^m,\bar v_1^m,s_c,\ldots,s_b).
+\label{eq:recursive-combine}
+\end{align}
+\endgroup
+The state $s_c$ is kept if it is part of the current tensor table and is summed
+when the decoder asks for a likelihood conditioned only on the boundary states.
+Thus the synthetic channel used by SC is obtained by marginalizing the recursive
+tensor:
+\begingroup\small
+\begin{align}
+& W_N^{(i,j)}(z_1^N,u_1^i,v_1^j,s_N\mid s_0) \nonumber\\
+&\quad{}=
+\sum_{u_{i+1}^N}\sum_{v_{j+1}^N}
+\sum_{s_1,\ldots,s_{N-1}}
+\mathcal{T}_{0:N}^{(N)}(u_1^N,v_1^N,s_0,\ldots,s_N).
+\label{eq:recursive-synthetic}
+\end{align}
+\endgroup
+In an SC implementation, the recursion is evaluated only for the part of the
+tree needed by the next decision. A pairwise chain first forms a joint table
+for the next undecoded pair,
+\begin{equation}
+  J_k(a,b)
+  \propto
+  W_N^{(k,k)}(z_1^N,\hat u_1^{k-1},a,\hat v_1^{k-1},b,s_N\mid s_0),
+  \label{eq:recursive-joint-table}
+\end{equation}
+then computes
+\begin{align}
+  L_{u_k}(a)&=\sum_b J_k(a,b),&
+  L_{v_k}(b)&=J_k(\hat u_k,b).
+  \label{eq:recursive-pair-decision}
+\end{align}
+This is the tensor version of the SC trellis recursion: leaf tensors come from
+$E_t^yE_t^x$, internal tensors come from the polar split in
+\eqref{eq:recursive-combine}, and decisions are made by marginalizing the
+resulting synthetic channel as in \eqref{eq:recursive-synthetic}.
+
+\section{Proofs}
+\label{sec:proofs}
+
+\noindent\textit{Proof of Theorem 2:}
+We first prove the $(2i-1,2j-1)$ recursion in
+\eqref{eq:theorem-2-odd-odd}. Starting from the definition of the
+synthetic channel,
+\begin{flalign}
+& W_{2N}^{(2i-1,2j-1)}
+  (z_1^{2N},u_1^{2i-1},v_1^{2j-1},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{v_{2j}^{2N},u_{2i}^{2N}}
+   P_{Z_1^{2N},U_1^{2N},V_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N},v_1^{2N},s_{2N}\mid s_0).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(a)}{=}
+  \sum_{v_{2j}^{2N},u_{2i}^{2N}}
+  P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+  (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},s_{2N}\mid s_0).
+  && \nonumber
+\end{flalign}
+where $(a)$ follows from
+$X_1^{2N}=U_1^{2N}G_{2N}$ and $Y_1^{2N}=V_1^{2N}G_{2N}$.
+\begin{flalign}
+&= \sum_{v_{2j}^{2N},u_{2i}^{2N}}
+   \sum_{s_N'}
+   P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},
+   s_{2N},s_N'\mid s_0) \nonumber\\
+&\stackrel{(b)}{=}
+   \sum_{v_{2j}^{2N},u_{2i}^{2N},s_N'}
+   P_{Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},x_{N+1}^{2N},y_{N+1}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,X_1^N,Y_1^N,S_N'\mid S_0}
+   (z_1^N,x_1^N,y_1^N,s_N'\mid s_0).
+   && \nonumber
+\end{flalign}
+where $(b)$ follows because
+$(Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N})$ is conditionally
+independent of $(Z_1^N,X_1^N,Y_1^N,S_0)$ given $S_N'$.
+\begin{flalign}
+&\stackrel{(c)}{=}
+   \sum_{s_N'} \sum_{u_{2i,o}^{2N},u_{2i,e}^{2N}}
+   \sum_{v_{2j,o}^{2N},v_{2j,e}^{2N}}
+   \Bigl(
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Bigr).
+   && \nonumber
+\end{flalign}
+where $(c)$ follows from the polar transform identities
+\begin{align*}
+  X_1^N &= (U_{1,o}^{2N}\oplus U_{1,e}^{2N})G_N,&
+  X_{N+1}^{2N} &= U_{1,e}^{2N}G_N, \\
+  Y_1^N &= (V_{1,o}^{2N}\oplus V_{1,e}^{2N})G_N,&
+  Y_{N+1}^{2N} &= V_{1,e}^{2N}G_N.
+\end{align*}
+\begin{flalign}
+&= \sum_{s_N'} \sum_{u_{2i},v_{2j}}
+   \Biggl(
+   \sum_{u_{2i+1,e}^{2N},v_{2j+1,e}^{2N}}
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   \sum_{u_{2i+1,o}^{2N},v_{2j+1,o}^{2N}}
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Biggr).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(d)}{=}
+  \sum_{s_N'} \sum_{u_{2i},v_{2j}}
+  \Bigl(
+  W_N^{(i,j)}
+  (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+  v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+  W_N^{(i,j)}
+  (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+  \Bigr).
+  && \label{eq:proof-theorem-2-wn-form}
+\end{flalign}
+where $(d)$ follows from the definition of the length-$N$ synthetic channels.
+
+We next prove the $(2i,2j-1)$ recursion in
+\eqref{eq:theorem-2-even-odd}. Starting from the definition of the
+synthetic channel,
+\begin{flalign}
+& W_{2N}^{(2i,2j-1)}
+  (z_1^{2N},u_1^{2i},v_1^{2j-1},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{v_{2j}^{2N},u_{2i+1}^{2N}}
+   P_{Z_1^{2N},U_1^{2N},V_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N},v_1^{2N},s_{2N}\mid s_0).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(a)}{=}
+  \sum_{v_{2j}^{2N},u_{2i+1}^{2N}}
+  P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+  (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},s_{2N}\mid s_0),
+  && \nonumber
+\end{flalign}
+where $(a)$ again follows from
+$X_1^{2N}=U_1^{2N}G_{2N}$ and $Y_1^{2N}=V_1^{2N}G_{2N}$.
+\begin{flalign}
+&= \sum_{v_{2j}^{2N},u_{2i+1}^{2N}}
+   \sum_{s_N'}
+   P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},
+   s_{2N},s_N'\mid s_0) \nonumber\\
+&\stackrel{(b)}{=}
+   \sum_{v_{2j}^{2N},u_{2i+1}^{2N},s_N'}
+   P_{Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},x_{N+1}^{2N},y_{N+1}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,X_1^N,Y_1^N,S_N'\mid S_0}
+   (z_1^N,x_1^N,y_1^N,s_N'\mid s_0).
+   && \nonumber
+\end{flalign}
+where $(b)$ follows because
+$(Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N})$ is conditionally
+independent of $(Z_1^N,X_1^N,Y_1^N,S_0)$ given $S_N'$.
+\begin{flalign}
+&\stackrel{(c)}{=}
+   \sum_{s_N'} \sum_{u_{2i+1,o}^{2N},u_{2i+1,e}^{2N}}
+   \sum_{v_{2j,o}^{2N},v_{2j,e}^{2N}}
+   \Bigl(
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Bigr),
+   && \nonumber
+\end{flalign}
+where $(c)$ follows from
+$X_1^N=(U_{1,o}^{2N}\oplus U_{1,e}^{2N})G_N$,
+$X_{N+1}^{2N}=U_{1,e}^{2N}G_N$,
+$Y_1^N=(V_{1,o}^{2N}\oplus V_{1,e}^{2N})G_N$, and
+$Y_{N+1}^{2N}=V_{1,e}^{2N}G_N$. Regrouping the unknown suffixes gives
+\begin{flalign}
+&= \sum_{s_N'} \sum_{v_{2j}}
+   \Biggl(
+   \sum_{u_{2i+1,e}^{2N},v_{2j+1,e}^{2N}}
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   \sum_{u_{2i+1,o}^{2N},v_{2j+1,o}^{2N}}
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Biggr).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(d)}{=}
+  \sum_{s_N'} \sum_{v_{2j}}
+  \Bigl(
+  W_N^{(i,j)}
+  (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+  v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+  W_N^{(i,j)}
+  (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+  \Bigr).
+  && \label{eq:proof-theorem-2-even-odd-wn-form}
+\end{flalign}
+where $(d)$ follows from the definition of the length-$N$ synthetic channels.
+
+We next prove the $(2i-1,2j)$ recursion in
+\eqref{eq:theorem-2-odd-even}. Starting from the definition of the
+synthetic channel,
+\begin{flalign}
+& W_{2N}^{(2i-1,2j)}
+  (z_1^{2N},u_1^{2i-1},v_1^{2j},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{v_{2j+1}^{2N},u_{2i}^{2N}}
+   P_{Z_1^{2N},U_1^{2N},V_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N},v_1^{2N},s_{2N}\mid s_0).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(a)}{=}
+  \sum_{v_{2j+1}^{2N},u_{2i}^{2N}}
+  P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+  (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},s_{2N}\mid s_0),
+  && \nonumber
+\end{flalign}
+where $(a)$ follows from
+$X_1^{2N}=U_1^{2N}G_{2N}$ and $Y_1^{2N}=V_1^{2N}G_{2N}$.
+\begin{flalign}
+&= \sum_{v_{2j+1}^{2N},u_{2i}^{2N}}
+   \sum_{s_N'}
+   P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},
+   s_{2N},s_N'\mid s_0) \nonumber\\
+&\stackrel{(b)}{=}
+   \sum_{v_{2j+1}^{2N},u_{2i}^{2N},s_N'}
+   P_{Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},x_{N+1}^{2N},y_{N+1}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,X_1^N,Y_1^N,S_N'\mid S_0}
+   (z_1^N,x_1^N,y_1^N,s_N'\mid s_0).
+   && \nonumber
+\end{flalign}
+where $(b)$ follows because
+$(Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N})$ is conditionally
+independent of $(Z_1^N,X_1^N,Y_1^N,S_0)$ given $S_N'$.
+\begin{flalign}
+&\stackrel{(c)}{=}
+   \sum_{s_N'} \sum_{u_{2i,o}^{2N},u_{2i,e}^{2N}}
+   \sum_{v_{2j+1,o}^{2N},v_{2j+1,e}^{2N}}
+   \Bigl(
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Bigr),
+   && \nonumber
+\end{flalign}
+where $(c)$ follows from
+$X_1^N=(U_{1,o}^{2N}\oplus U_{1,e}^{2N})G_N$,
+$X_{N+1}^{2N}=U_{1,e}^{2N}G_N$,
+$Y_1^N=(V_{1,o}^{2N}\oplus V_{1,e}^{2N})G_N$, and
+$Y_{N+1}^{2N}=V_{1,e}^{2N}G_N$. Regrouping the unknown suffixes gives
+\begin{flalign}
+&= \sum_{s_N'} \sum_{u_{2i}}
+   \Biggl(
+   \sum_{u_{2i+1,e}^{2N},v_{2j+1,e}^{2N}}
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   \sum_{u_{2i+1,o}^{2N},v_{2j+1,o}^{2N}}
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Biggr).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(d)}{=}
+  \sum_{s_N'} \sum_{u_{2i}}
+  \Bigl(
+  W_N^{(i,j)}
+  (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+  v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+  W_N^{(i,j)}
+  (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+  \Bigr).
+  && \label{eq:proof-theorem-2-odd-even-wn-form}
+\end{flalign}
+where $(d)$ follows from the definition of the length-$N$ synthetic channels.
+
+We finally prove the $(2i,2j)$ recursion in
+\eqref{eq:theorem-2-even-even}. Starting from the definition of the
+synthetic channel,
+\begin{flalign}
+& W_{2N}^{(2i,2j)}
+  (z_1^{2N},u_1^{2i},v_1^{2j},s_{2N}\mid s_0) && \nonumber\\
+&= \sum_{v_{2j+1}^{2N},u_{2i+1}^{2N}}
+   P_{Z_1^{2N},U_1^{2N},V_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N},v_1^{2N},s_{2N}\mid s_0).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(a)}{=}
+  \sum_{v_{2j+1}^{2N},u_{2i+1}^{2N}}
+  P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N}\mid S_0} && \nonumber\\
+&\quad{}
+  (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},s_{2N}\mid s_0),
+  && \nonumber
+\end{flalign}
+where $(a)$ follows from
+$X_1^{2N}=U_1^{2N}G_{2N}$ and $Y_1^{2N}=V_1^{2N}G_{2N}$.
+\begin{flalign}
+&= \sum_{v_{2j+1}^{2N},u_{2i+1}^{2N}}
+   \sum_{s_N'}
+   P_{Z_1^{2N},X_1^{2N},Y_1^{2N},S_{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^{2N},u_1^{2N}G_{2N},v_1^{2N}G_{2N},
+   s_{2N},s_N'\mid s_0) \nonumber\\
+&\stackrel{(b)}{=}
+   \sum_{v_{2j+1}^{2N},u_{2i+1}^{2N},s_N'}
+   P_{Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},x_{N+1}^{2N},y_{N+1}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,X_1^N,Y_1^N,S_N'\mid S_0}
+   (z_1^N,x_1^N,y_1^N,s_N'\mid s_0).
+   && \nonumber
+\end{flalign}
+where $(b)$ follows because
+$(Z_{N+1}^{2N},X_{N+1}^{2N},Y_{N+1}^{2N},S_{2N})$ is conditionally
+independent of $(Z_1^N,X_1^N,Y_1^N,S_0)$ given $S_N'$.
+\begin{flalign}
+&\stackrel{(c)}{=}
+   \sum_{s_N'} \sum_{u_{2i+1,o}^{2N},u_{2i+1,e}^{2N}}
+   \sum_{v_{2j+1,o}^{2N},v_{2j+1,e}^{2N}}
+   \Bigl(
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Bigr),
+   && \nonumber
+\end{flalign}
+where $(c)$ follows from the same polar transform identities. Regrouping the
+unknown suffixes gives
+\begin{flalign}
+&= \sum_{s_N'}
+   \Biggl(
+   \sum_{u_{2i+1,e}^{2N},v_{2j+1,e}^{2N}}
+   P_{Z_{N+1}^{2N},U_{1,e}^{2N},V_{1,e}^{2N},S_{2N}\mid S_N'} && \nonumber\\
+&\quad{}
+   (z_{N+1}^{2N},u_{1,e}^{2N},v_{1,e}^{2N},s_{2N}\mid s_N') \nonumber\\
+&\quad{}\cdot
+   \sum_{u_{2i+1,o}^{2N},v_{2j+1,o}^{2N}}
+   P_{Z_1^N,U_{1,o}^{2N}\oplus U_{1,e}^{2N},
+     V_{1,o}^{2N}\oplus V_{1,e}^{2N},S_N'\mid S_0} && \nonumber\\
+&\quad{}
+   (z_1^N,u_{1,o}^{2N}\oplus u_{1,e}^{2N},
+   v_{1,o}^{2N}\oplus v_{1,e}^{2N},s_N'\mid s_0)
+   \Biggr).
+   && \nonumber
+\end{flalign}
+\begin{flalign}
+&\stackrel{(d)}{=}
+  \sum_{s_N'}
+  \Bigl(
+  W_N^{(i,j)}
+  (z_1^N,u_{1,o}^{2i}\oplus u_{1,e}^{2i},
+  v_{1,o}^{2j}\oplus v_{1,e}^{2j},s_N'\mid s_0) && \nonumber\\
+&\quad{}\cdot
+  W_N^{(i,j)}
+  (z_{N+1}^{2N},u_{1,e}^{2i},v_{1,e}^{2j},s_{2N}\mid s_N')
+  \Bigr).
+  && \label{eq:proof-theorem-2-even-even-wn-form}
+\end{flalign}
+where $(d)$ follows from the definition of the length-$N$ synthetic channels.
+\hfill$\square$
+
+\section{Related Work}
+Polar codes were introduced by Arikan~\cite{arikan2009channel}. Multiuser
+polar coding constructions have also been studied for multiple-access
+channels~\cite{sasoglu2013polar}. Trellis-based coding and decoding methods are
+classical tools for structured channel codes~\cite{viterbi1967error}.
+
+\section{Conclusion}
+\label{sec:conclusion}
+This template can be used as the starting point for an IEEE-formatted paper on
+polar trellis coding for MACs. Replace the placeholder text with the project
+model, construction details, proofs, simulations, and conclusions.
+
+\section*{Acknowledgment}
+Add funding, collaboration, or institutional acknowledgments here if needed.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}
